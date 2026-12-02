@@ -1,0 +1,22 @@
+name = "LMLBridges"
+defaultTargets = ["LMLBridges"]
+
+# The library whose reviews are carried: LMLExplore, with LeanMachineLearning and Statlib under it.
+[[require]]
+name = "LMLExplore"
+git = "https://github.com/LeanMachineLearning/LMLExplore"
+rev = "e2b4c53fb446645d0e125099f66b092c58d09abf"
+
+# The bridges of Mathlib's rewritten definitions, on the same Mathlib.
+[[require]]
+name = "MathlibBridges"
+git = "https://github.com/LeanTrustBuilders/mathlib-bridges"
+rev = "290f33990d1975763df9f4e4047c571715628e1a"
+
+[[require]]
+name = "TrustAnnotations"
+git = "https://github.com/LeanTrustBuilders/annotations"
+rev = "c332694c4d19d1f2d251b2ea6d49676bc1ae525c"
+
+[[lean_lib]]
+name = "LMLBridges"

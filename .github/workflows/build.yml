@@ -1,0 +1,68 @@
+name: Build
+
+# Builds LMLExplore, LeanMachineLearning and Statlib with mathlib-bridges' bridges, extracts the
+# dataset with the bridge.restored facet, and on main publishes it as the release dataset-<commit12>.
+# Lean runs code while elaborating, so the job that builds holds only a read token; the job that
+# publishes runs no Lean. merge.yml merges the bridges bot's pull requests once this passes.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+      - run: lake build LMLBridges LMLExplore LeanMachineLearning Statlib
+      - name: Extract the dataset, with the restored hashes
+        id: extract
+        uses: LeanTrustBuilders/extractor/extract@a86c1d4a3b067f6c68d9a62722512bda6c4a4f54
+        with:
+          root: LMLExplore LeanMachineLearning Statlib
+          repo: ${{ github.repository }}
+          args: --restored MathlibBridges --no-term --parts 4
+          attributes: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dataset
+          path: ${{ steps.extract.outputs.dataset }}
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dataset
+          path: dataset
+      - name: Publish the dataset as the release dataset-<commit12>
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="dataset-${GITHUB_SHA:0:12}"
+          tar -czf dataset.tar.gz -C dataset .
+          notes="The dataset (S2) of $GITHUB_REPOSITORY at $GITHUB_SHA, with the bridge.restored facet, by trust-extract."
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" dataset.tar.gz -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" dataset.tar.gz -R "$GITHUB_REPOSITORY" --latest=false \
+              --target "$GITHUB_SHA" --title "Dataset of $GITHUB_REPOSITORY at ${GITHUB_SHA:0:12}" --notes "$notes"
+          fi

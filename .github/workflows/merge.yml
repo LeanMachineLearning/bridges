@@ -1,0 +1,34 @@
+name: Merge
+
+# Merges a pull request of the bridges bot (follow.yml) whose Build passed, as the bot (secrets
+# BRIDGES_APP_ID and BRIDGES_APP_KEY, variable BRIDGES_BOT). Other pull requests are left to people.
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: vars.BRIDGES_BOT != '' && github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.BRIDGES_APP_ID }}
+          private-key: ${{ secrets.BRIDGES_APP_KEY }}
+      - name: Merge the bot's pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          BOT: ${{ vars.BRIDGES_BOT }}
+        run: |
+          set -euo pipefail
+          read -r number author < <(gh pr list -R "$GITHUB_REPOSITORY" --state open --limit 200 \
+            --json number,headRefOid,author --jq ".[] | select(.headRefOid == \"$SHA\") | \"\(.number) \(.author.login)\"" | head -1) || true
+          if [ -z "${number:-}" ]; then echo "no open pull request at $SHA"; exit 0; fi
+          if [ "$author" != "$BOT" ] && [ "$author" != "app/${BOT%\[bot\]}" ]; then echo "not the bot's: left to people"; exit 0; fi
+          gh pr merge "$number" -R "$GITHUB_REPOSITORY" --squash --match-head-commit "$SHA"
