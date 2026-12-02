@@ -25,7 +25,28 @@ jobs:
         with:
           auto-config: false
           use-mathlib-cache: true
-      - run: lake build LMLBridges LMLExplore LeanMachineLearning Statlib
+      # Lake's artifact cache: what earlier runs built (the newest entry, when the pins moved: Lake
+      # then compiles only what changed), and Tau Ceti's outputs from its public cache (anonymous
+      # reads). LMLExplore, LeanMachineLearning and Statlib publish none.
+      - uses: actions/cache@v4
+        with:
+          path: .lake/artifact-cache
+          key: lake-artifacts-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          restore-keys: lake-artifacts-
+      - name: Tau Ceti's outputs, from its public cache
+        run: |
+          cfg="$RUNNER_TEMP/lake-config.toml"
+          printf '[[cache.service]]\nname = "tauceti-public"\nkind = "s3"\nartifactEndpoint = "%s"\nrevisionEndpoint = "%s"\n' \
+            https://cache.taucetiproject.org/artifacts https://cache.taucetiproject.org/revisions > "$cfg"
+          LAKE_CONFIG="$cfg" LAKE_CACHE_DIR="$GITHUB_WORKSPACE/.lake/artifact-cache" \
+            lake cache get --package=TauCeti --service=tauceti-public --repo=TauCetiProject/TauCeti \
+            || echo "::warning::Tau Ceti's outputs not found: it is built from source"
+      - name: Build
+        env:
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
+        run: lake build LMLBridges LMLExplore LeanMachineLearning Statlib
       - name: Extract the dataset, with the restored hashes
         id: extract
         uses: LeanTrustBuilders/extractor/extract@a86c1d4a3b067f6c68d9a62722512bda6c4a4f54

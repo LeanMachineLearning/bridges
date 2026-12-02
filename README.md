@@ -29,7 +29,9 @@ mathlib-bridges), or one LeanMachineLearning rewrote itself.
 ## Workflows
 
 * **Build**: builds everything, extracts the dataset of LMLExplore, LeanMachineLearning and Statlib
-  with `--restored`, and on `main` publishes it as the release `dataset-<commit12>`.
+  with `--restored`, and on `main` publishes it as the release `dataset-<commit12>`. Mathlib comes
+  from its cache, Tau Ceti from its public Lake cache, and the rest from Lake's artifact cache kept
+  between runs (`actions/cache`): only what changed since is compiled.
 * **Follow**: daily, moves the pins to LMLExplore's and mathlib-bridges' latest commits when both are
   on one Mathlib, and merges the change once it builds: as a pull request of the bridges bot when
   there is one (a GitHub App: secrets `BRIDGES_APP_ID` and `BRIDGES_APP_KEY`, variable
