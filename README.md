@@ -31,7 +31,9 @@ mathlib-bridges), or one LeanMachineLearning rewrote itself.
 * **Build**: builds everything, extracts the dataset of LMLExplore, LeanMachineLearning and Statlib
   with `--restored`, and on `main` publishes it as the release `dataset-<commit12>`.
 * **Follow**: daily, moves the pins to LMLExplore's and mathlib-bridges' latest commits when both are
-  on one Mathlib, as a pull request of the bridges bot, which is merged once it builds.
+  on one Mathlib, and merges the change once it builds: as a pull request of the bridges bot when
+  there is one (a GitHub App: secrets `BRIDGES_APP_ID` and `BRIDGES_APP_KEY`, variable
+  `BRIDGES_BOT`), else with the workflow's own token.
 
 The stores LeanMachineLearning/LML-evidence and LMLExplore-evidence list this repository in their
 `store.json` (`bridges`); their carries workflow cites its latest dataset.
