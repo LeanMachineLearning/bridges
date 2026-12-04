@@ -5,7 +5,7 @@ defaultTargets = ["LMLBridges"]
 [[require]]
 name = "LMLExplore"
 git = "https://github.com/LeanMachineLearning/LMLExplore"
-rev = "d2db6f21ece6dd021f3b7ec5f600c2e4315e491b"
+rev = "eed76f75487ff3d64caf8c20625d6e975d65e9b2"
 
 # The bridges of Mathlib's rewritten definitions, on the same Mathlib.
 [[require]]
