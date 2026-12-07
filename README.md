@@ -1,10 +1,10 @@
-# LeanMachineLearning bridges
+# Lean Machine Learning bridges
 
-The dataset by which evidence stores carry reviews of LeanMachineLearning, Statlib and LMLExplore
+The dataset by which evidence stores carry reviews of LMLCore, Statlib and LMLExplore
 across an update of Mathlib.
 
 When Mathlib rewrites a definition, every declaration resting on it changes meaning hash, though it
-reads the same: after the update from Mathlib fc4f59e to 31ce06e, nearly all of LeanMachineLearning
+reads the same: after the update from Mathlib fc4f59e to 31ce06e, nearly all of LMLCore
 did, through the order on `ℝ≥0∞` and all of measure theory above it. A review of such a declaration
 reads as stale. [mathlib-bridges](https://github.com/LeanTrustBuilders/mathlib-bridges) proves the old
 and the new versions of the rewritten definitions equal (bridges). This repository puts those bridges
@@ -18,17 +18,17 @@ definitional, `eq` otherwise).
 ## What is here
 
 ```
-lakefile.toml    LMLExplore (with LeanMachineLearning and Statlib) and mathlib-bridges, pinned
+lakefile.toml    LMLExplore (with LMLCore and Statlib) and mathlib-bridges, pinned
 LMLBridges.lean  imports mathlib-bridges, so that its bridges are in the environment
 ```
 
 There are no proofs here: the bridges are mathlib-bridges'. A declaration whose restored hash is not
 its review's rests on something else that changed: a definition no bridge proves yet (an open goal of
-mathlib-bridges), or one LeanMachineLearning rewrote itself.
+mathlib-bridges), or one LMLCore rewrote itself.
 
 ## Workflows
 
-* **Build**: builds everything, extracts the dataset of LMLExplore, LeanMachineLearning and Statlib
+* **Build**: builds everything, extracts the dataset of LMLExplore, LMLCore and Statlib
   with `--restored`, and on `main` publishes it as the release `dataset-<commit12>`. Mathlib comes
   from its cache, Tau Ceti from its public Lake cache, and the rest from Lake's artifact cache kept
   between runs (`actions/cache`): only what changed since is compiled.
