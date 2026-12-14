@@ -11,12 +11,12 @@ rev = "5cb4b60ea31e8b0d0ac60bd4dc2db20653b839db"
 [[require]]
 name = "MathlibBridges"
 git = "https://github.com/LeanTrustBuilders/mathlib-bridges"
-rev = "2fa7ce238ca44e8f3cc3188baea2677939b3be67"
+rev = "670c4eafdea4329c83c41d9f4abf0c717c52c8e8"
 
 [[require]]
 name = "TrustAnnotations"
 git = "https://github.com/LeanTrustBuilders/annotations"
-rev = "c332694c4d19d1f2d251b2ea6d49676bc1ae525c"
+rev = "6173c94bce48ca32e603eb39b30da45119046d42"
 
 [[lean_lib]]
 name = "LMLBridges"
