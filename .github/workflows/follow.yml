@@ -1,7 +1,7 @@
 name: Follow
 
 # Daily, or on demand: moves the pins to LMLExplore's and mathlib-bridges' latest commits when both
-# are on one Mathlib. With a bridges bot (a GitHub App: secrets BRIDGES_APP_ID and BRIDGES_APP_KEY,
+# are on one Mathlib, and to mathlib-catalogue's branch for that Mathlib (mathlib-<commit12>). With a bridges bot (a GitHub App: secrets BRIDGES_APP_ID and BRIDGES_APP_KEY,
 # variable BRIDGES_BOT), as the bot's pull request, which merge.yml merges once it builds. Without
 # one, the workflow's own token pushes a branch, starts its Build by a dispatch (a push or a pull
 # request made with that token starts no workflow), and merges it into main if it passes.
@@ -51,16 +51,19 @@ jobs:
           if [ "$(mathlib LeanMachineLearning/LMLExplore "$explore")" != "$(mathlib LeanTrustBuilders/mathlib-bridges "$bridges")" ]; then
             echo "LMLExplore and mathlib-bridges are on different Mathlibs: the pins stay"; exit 0
           fi
-          python3 - "$explore" "$bridges" <<'EOF'
+          on=$(mathlib LeanMachineLearning/LMLExplore "$explore")
+          catalogue=$(gh api "repos/LeanTrustBuilders/mathlib-catalogue/commits/mathlib-${on:0:12}" --jq .sha) ||
+            { echo "mathlib-catalogue is not on this Mathlib yet: the pins stay"; exit 0; }
+          python3 - "$explore" "$bridges" "$catalogue" <<'EOF'
           import re, sys
           from pathlib import Path
           p = Path("lakefile.toml"); text = p.read_text()
-          for name, rev in (("LMLExplore", sys.argv[1]), ("MathlibBridges", sys.argv[2])):
+          for name, rev in (("LMLExplore", sys.argv[1]), ("MathlibBridges", sys.argv[2]), ("MathlibCatalogue", sys.argv[3])):
               text = re.sub(rf'(name = "{name}"\n(?:[^\[\n].*\n)*?rev = )"[^"]*"', rf'\g<1>"{rev}"', text)
           p.write_text(text)
           EOF
           file LeanMachineLearning/LMLExplore lean-toolchain "$explore" > lean-toolchain
-          lake update LMLExplore MathlibBridges
+          lake update LMLExplore MathlibBridges MathlibCatalogue
           file LeanMachineLearning/LMLExplore lean-toolchain "$explore" > lean-toolchain
       - name: Open the pull request, or land the branch
         env:
