@@ -47,13 +47,34 @@ jobs:
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_RESTORE_ARTIFACTS: 'true'
         run: lake build LMLBridges LMLExplore LeanMachineLearning Statlib
+      # What the catalogue characterized on the Mathlib the bridges come from: the dataset of its branch
+      # for that Mathlib. A definition characterized there and here by one property keeps its old hash.
+      - name: The catalogue's characterizations on the old Mathlib
+        id: catalogue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CATALOGUE: LeanTrustBuilders/mathlib-catalogue
+        run: |
+          set -euo pipefail
+          args=""
+          for old in $(jq -r .from.commit .lake/packages/MathlibBridges/MathlibBridges/From*.json | sort -u); do
+            dir="$RUNNER_TEMP/catalogue-${old:0:12}"; mkdir -p "$dir"
+            sha=$(gh api "repos/$CATALOGUE/commits/mathlib-${old:0:12}" --jq .sha 2>/dev/null) || sha=""
+            if [ -n "$sha" ] && gh release download "dataset-${sha:0:12}" -R "$CATALOGUE" -p dataset.tar.gz -D "$dir" &&
+                tar -xzf "$dir/dataset.tar.gz" -C "$dir" && [ -f "$dir/facets/characterization.property.jsonl" ]; then
+              args+=" --characterized $dir"
+            else
+              echo "::notice::the catalogue has no characterizations on Mathlib ${old:0:12}: the bridges alone"
+            fi
+          done
+          echo "args=$args" >> "$GITHUB_OUTPUT"
       - name: Extract the dataset, with the restored hashes
         id: extract
         uses: LeanTrustBuilders/extractor/extract@a86c1d4a3b067f6c68d9a62722512bda6c4a4f54
         with:
           root: LMLExplore LeanMachineLearning Statlib
           repo: ${{ github.repository }}
-          args: --restored MathlibBridges --no-term --parts 4
+          args: --restored MathlibBridges --restored MathlibCatalogue ${{ steps.catalogue.outputs.args }} --no-term --parts 4
           attributes: 'false'
       - uses: actions/upload-artifact@v4
         with:

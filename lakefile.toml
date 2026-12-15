@@ -11,12 +11,18 @@ rev = "2b92f896aa0ac5dc359b7c76bc72593bfe7bd033"
 [[require]]
 name = "MathlibBridges"
 git = "https://github.com/LeanTrustBuilders/mathlib-bridges"
-rev = "670c4eafdea4329c83c41d9f4abf0c717c52c8e8"
+rev = "05c296435e0fe5e78602978ddeeef7874ed097fc"
+
+# What the catalogue characterizes, on the same Mathlib: its branch for that Mathlib.
+[[require]]
+name = "MathlibCatalogue"
+git = "https://github.com/LeanTrustBuilders/mathlib-catalogue"
+rev = "eee6a3e09026ac2ca2bb94c0e8789454381188bc"
 
 [[require]]
 name = "TrustAnnotations"
 git = "https://github.com/LeanTrustBuilders/annotations"
-rev = "6173c94bce48ca32e603eb39b30da45119046d42"
+rev = "ac38af24c0c1368bfe1c2ac136b76662b8356aff"
 
 [[lean_lib]]
 name = "LMLBridges"
