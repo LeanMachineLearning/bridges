@@ -5,24 +5,24 @@ defaultTargets = ["LMLBridges"]
 [[require]]
 name = "LMLExplore"
 git = "https://github.com/LeanMachineLearning/LMLExplore"
-rev = "e0bb7088132a25a0e6d9f4ad3fdeea77cb8710e0"
+rev = "b70cdfaf36675aebcf20b35f2bb118f64e86a57b"
 
 # The bridges of Mathlib's rewritten definitions, on the same Mathlib.
 [[require]]
 name = "MathlibBridges"
 git = "https://github.com/LeanTrustBuilders/mathlib-bridges"
-rev = "dc6131964c8ec6b291f3b687757aebb3bee6a626"
+rev = "0ca528cf93477cd3b4acc87a4879699f8ddc378d"
 
 # What the catalogue characterizes, on the same Mathlib: its branch for that Mathlib.
 [[require]]
 name = "MathlibCatalogue"
 git = "https://github.com/LeanTrustBuilders/mathlib-catalogue"
-rev = "eee6a3e09026ac2ca2bb94c0e8789454381188bc"
+rev = "d205632d3f0fe72a6b9faf21555802c22f2c75d5"
 
 [[require]]
 name = "TrustAnnotations"
 git = "https://github.com/LeanTrustBuilders/annotations"
-rev = "ac38af24c0c1368bfe1c2ac136b76662b8356aff"
+rev = "fa49ebc37ef7247ee7dec00d8a97fa5d44c0c72c"
 
 [[lean_lib]]
 name = "LMLBridges"
