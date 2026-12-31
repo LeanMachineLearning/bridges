@@ -70,7 +70,7 @@ jobs:
           echo "args=$args" >> "$GITHUB_OUTPUT"
       - name: Extract the dataset, with the restored hashes
         id: extract
-        uses: LeanTrustBuilders/extractor/extract@a86c1d4a3b067f6c68d9a62722512bda6c4a4f54
+        uses: LeanTrustBuilders/extractor/extract@019f761c176d9d891e37b3ddc44b4b16c8ffc32d # v0.21.3-lean-v4.38.0-rc2
         with:
           root: LMLExplore LeanMachineLearning Statlib
           repo: ${{ github.repository }}
